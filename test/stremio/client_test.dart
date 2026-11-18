@@ -270,6 +270,35 @@ void main() {
         isNull,
       );
     });
+
+    test('hasScheduledVideos is read from behaviorHints', () async {
+      final client = clientFor(
+        [],
+        '{"meta":{"id":"s1","type":"series","name":"Soon",'
+        '"behaviorHints":{"hasScheduledVideos":true}}}',
+      );
+      final meta = await client.meta(
+        Uri.parse('https://addon.example'),
+        type: 'series',
+        id: 's1',
+      );
+      expect(meta!.hasScheduledVideos, isTrue);
+      expect(meta.videos, isEmpty);
+    });
+
+    test('defaultVideoId is read from behaviorHints', () async {
+      final client = clientFor(
+        [],
+        '{"meta":{"id":"ch1","type":"tv","name":"Example Live",'
+        '"behaviorHints":{"defaultVideoId":"ch1-live"}}}',
+      );
+      final meta = await client.meta(
+        Uri.parse('https://addon.example'),
+        type: 'tv',
+        id: 'ch1',
+      );
+      expect(meta!.defaultVideoId, 'ch1-live');
+    });
   });
 
   group('streams', () {
