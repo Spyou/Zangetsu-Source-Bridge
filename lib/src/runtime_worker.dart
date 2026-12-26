@@ -121,6 +121,8 @@ class MangayomiRuntimeWorker {
   Future<MManga> getDetail(String url) => call('getDetail', [url]);
   Future<List<MVideo>> getVideoList(String url) => call('getVideoList', [url]);
   Future<List<MPage>> getPageList(String url) => call('getPageList', [url]);
+  Future<Map<String, String>> getHeaders(String url) =>
+      call('getHeaders', [url]);
   Future<String> getHtmlContent(String name, String url) =>
       call('getHtmlContent', [name, url]);
   Future<String> cleanHtmlContent(String html) =>
@@ -270,6 +272,10 @@ Future<Object?> _invoke(
       runtime is JsSourceRuntime
           ? runtime.getPageList(args[0] as String)
           : dart!.getPageList(args[0] as String),
+    'getHeaders' =>
+      runtime is JsSourceRuntime
+          ? runtime.getHeaders(args[0] as String)
+          : dart!.getHeaders(),
     'getHtmlContent' =>
       runtime is JsSourceRuntime
           ? runtime.getHtmlContent(args[0] as String, args[1] as String)

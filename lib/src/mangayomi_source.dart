@@ -30,6 +30,7 @@ class MangayomiSource {
     this.additionalParams,
     this.notes,
     this.minimumAppVersion,
+    this.headers = const {},
   });
 
   final Uri repository;
@@ -52,6 +53,9 @@ class MangayomiSource {
   final String? additionalParams;
   final String? notes;
   final String? minimumAppVersion;
+
+  /// Request headers the repository lists for this source.
+  final Map<String, String> headers;
 
   factory MangayomiSource.fromManifest(
     Map<String, dynamic> data,
@@ -123,7 +127,22 @@ class MangayomiSource {
       additionalParams: data['additionalParams'] as String?,
       notes: data['notes'] as String?,
       minimumAppVersion: data['appMinVerReq'] as String?,
+      headers: _headers(data['headers']),
     );
+  }
+
+  /// Repositories store headers as a JSON string. A bad value must not make
+  /// the source impossible to install, so it just counts as none.
+  static Map<String, String> _headers(Object? value) {
+    try {
+      final decoded = value is String && value.isNotEmpty
+          ? jsonDecode(value)
+          : value;
+      if (decoded is! Map) return const {};
+      return decoded.map((key, value) => MapEntry('$key', '$value'));
+    } on FormatException {
+      return const {};
+    }
   }
 
   MSource toRuntimeSource() => MSource(
@@ -159,5 +178,6 @@ class MangayomiSource {
     'additionalParams': additionalParams,
     'notes': notes,
     'appMinVerReq': minimumAppVersion,
+    'headers': headers.isEmpty ? '' : jsonEncode(headers),
   };
 }

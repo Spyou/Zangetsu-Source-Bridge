@@ -183,6 +183,19 @@ class JsSourceRuntime {
         .toList();
   }
 
+  /// The headers the source wants on its image requests, or empty when it
+  /// declares none.
+  Future<Map<String, String>> getHeaders(String url) async {
+    try {
+      final value = await call<Object?>('getHeaders(${jsonEncode(url)})');
+      return _stringMap(value) ?? const {};
+    } on StateError catch (error) {
+      // The base class throws this for a source that has no headers.
+      if (error.message.contains('getHeaders not implemented')) return const {};
+      rethrow;
+    }
+  }
+
   Future<String> getHtmlContent(String name, String url) async {
     return call<String>(
       'getHtmlContent(${jsonEncode(name)}, ${jsonEncode(url)})',

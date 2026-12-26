@@ -185,6 +185,17 @@ class DartSourceRuntime {
     }).toList();
   }
 
+  /// The source's `headers` getter; empty when it does not override it.
+  Future<Map<String, String>> getHeaders() async {
+    try {
+      return _asStringMap(await invoke<Map?>('headers')) ?? const {};
+    } catch (error) {
+      // How the interpreter reports a getter the source never declared.
+      if (error.toString().contains('"headers" not found')) return const {};
+      rethrow;
+    }
+  }
+
   Future<String> getHtmlContent(String name, String url) =>
       invoke<String>('getHtmlContent', [name, url]);
 
